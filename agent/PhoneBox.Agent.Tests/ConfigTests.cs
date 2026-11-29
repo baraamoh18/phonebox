@@ -288,6 +288,20 @@ public class ConfigTests
     }
 
     [Fact]
+    public void NightFlashlightIsOffByDefaultAndKeepsOnlyKnownChoices()
+    {
+        var defaults = Load("{}").Night;
+        Assert.Equal("off", defaults.Torch);
+        Assert.Equal(5, defaults.TorchMin);
+        Assert.Equal("flash", Load("""{ "night": { "torch": " Flash " } }""").Night.Torch);
+        Assert.Equal("screen", Load("""{ "night": { "torch": "screen" } }""").Night.Torch);
+        Assert.Equal("off", Load("""{ "night": { "torch": "laser" } }""").Night.Torch);
+        Assert.Equal("off", Load("""{ "night": { "torch": null } }""").Night.Torch);
+        Assert.Equal(15, Load("""{ "night": { "torchMin": 15 } }""").Night.TorchMin);
+        Assert.Equal(5, Load("""{ "night": { "torchMin": 60 } }""").Night.TorchMin);
+    }
+
+    [Fact]
     public void DisplayFinishSoundVolumeDefaultsAndRange()
     {
         var defaults = Load("{}").Display;

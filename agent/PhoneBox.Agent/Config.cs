@@ -242,6 +242,14 @@ public sealed class NightConfig
     public string Start { get; set; } = "00:30";
     public string End { get; set; } = "07:30";
     public double Brightness { get; set; } = 0.02;
+    /// <summary>
+    /// A flashlight icon on the night screen (#369): off, flash (the phone's camera flash, or the white screen when it
+    /// has none) or screen (white at full brightness).
+    /// </summary>
+    public string Torch { get; set; } = "off";
+    /// <summary>Minutes before the flashlight turns itself off: 1, 5 or 15.</summary>
+    public int TorchMin { get; set; } = 5;
+    public static readonly int[] TorchMinutes = [1, 5, 15];
 }
 
 /// <summary>The wallpaper's look; the picture itself is <see cref="WallpaperStore"/>'s.</summary>
@@ -1122,6 +1130,8 @@ public sealed partial class ConfigStore(string path)
         if (string.IsNullOrWhiteSpace(c.Lan.Token)) c.Lan.Token = NewToken();
         if (string.IsNullOrWhiteSpace(c.Lan.WebhookToken)) c.Lan.WebhookToken = NewToken();
         c.Night.Brightness = Math.Clamp(c.Night.Brightness, 0.01, 1);
+        c.Night.Torch = c.Night.Torch?.Trim().ToLowerInvariant() switch { "flash" => "flash", "screen" => "screen", _ => "off" };
+        if (!NightConfig.TorchMinutes.Contains(c.Night.TorchMin)) c.Night.TorchMin = 5;
 
         c.Pages = NormalizePages(c.Pages, out var originalPageIds);
         // an exact match first; a reference with stray spaces around it still finds the page it names
