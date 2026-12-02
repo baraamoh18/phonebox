@@ -1642,8 +1642,9 @@ internal sealed class LlamaSwapRefreshJsonConverter : JsonConverter<int>
 }
 
 /// <summary>
-/// night.torchMin: a whole number is kept (Normalize keeps 1, 5 or 15 and makes anything else 5), and anything else
-/// (null, a string, a fraction) is the 5-minute default - never an exception that would cost the rest of the file.
+/// night.torchMin: a whole number is kept, also when written as 1.0 or 1e0 (Normalize keeps 1, 5 or 15 and makes
+/// anything else 5), and anything else (null, a string, a fraction) is the 5-minute default - never an exception that
+/// would cost the rest of the file.
 /// </summary>
 internal sealed class TorchMinJsonConverter : JsonConverter<int>
 {
@@ -1651,7 +1652,12 @@ internal sealed class TorchMinJsonConverter : JsonConverter<int>
 
     public override int Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
-        if (reader.TokenType == JsonTokenType.Number && reader.TryGetInt32(out var n)) return n;
+        if (reader.TokenType == JsonTokenType.Number)
+        {
+            if (reader.TryGetInt32(out var n)) return n;
+            if (reader.TryGetDouble(out var d) && d == Math.Floor(d) && d is >= int.MinValue and <= int.MaxValue) return (int)d;
+            return 5;
+        }
         reader.Skip();
         return 5;
     }

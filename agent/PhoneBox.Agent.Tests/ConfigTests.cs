@@ -311,6 +311,9 @@ public class ConfigTests
         Assert.Equal(9000, c.Lan.Port);
         Assert.Equal(5, Load("""{ "night": { "torchMin": "15" } }""").Night.TorchMin);
         Assert.Equal(5, Load("""{ "night": { "torchMin": 2.5 } }""").Night.TorchMin);
+        Assert.Equal(1, Load("""{ "night": { "torchMin": 1.0 } }""").Night.TorchMin);
+        Assert.Equal(15, Load("""{ "night": { "torchMin": 1.5e1 } }""").Night.TorchMin);
+        Assert.Equal(5, Load("""{ "night": { "torchMin": 1e300 } }""").Night.TorchMin);
     }
 
     [Fact]
