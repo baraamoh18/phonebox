@@ -1723,7 +1723,7 @@ body.night #night { display: flex; }
 #nTorch { margin-top: 6vmin; width: 56px; height: 56px; border-radius: 50%; border: 1px solid #2a211d; background: none; color: inherit; display: flex; align-items: center; justify-content: center; }
 #nTorch[hidden], #torch[hidden] { display: none; }
 #nTorch .ico { width: 24px; height: 24px; }
-#torch { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 32; background: #000; color: #4a3a33; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8vmin; font-size: 14px; }
+#torch { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 32; width: 100%; margin: 0; border: 0; border-radius: 0; background: #000; color: #4a3a33; display: flex; align-items: flex-end; justify-content: center; padding: 0 0 8vmin; font: inherit; font-size: 14px; }
 body.torch-screen #torch { background: #fff; color: #9ca3af; }
 
 /* OLED burn-in protection (Settings › Display): with pixel shift the panel steps a few pixels every 2 minutes and the

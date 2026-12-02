@@ -833,11 +833,15 @@ class MainActivity : Activity(), SensorEventListener {
     }
 
     override fun onPause() {
-        resumed = false
+        // The flash goes out with the pause, under the lock the bridge's setTorch checks `resumed` with, so a light
+        // that raced the pause cannot outlast it; the panel's own off may not run once the WebView is paused.
+        synchronized(torch) {
+            resumed = false
+            torch.set(false)
+        }
         link.searchesAutomatically = false
         PhoneMediaMonitor.onChange = null
         dictation.cancel(0) // the microphone is never left open behind another app or a dark screen
-        torch.set(false) // nor the flash: the panel's own off may not run once the WebView is paused
         sensors?.unregisterListener(this)
         sensorHandler.removeCallbacks(lightFlush)
         stream.stop()
@@ -1076,7 +1080,7 @@ class MainActivity : Activity(), SensorEventListener {
 
         /** The night screen's flashlight (see [Torch]); true when the flash is now in the asked state. */
         @JavascriptInterface
-        fun setTorch(key: String, on: Boolean): Boolean = ok(key) && (!on || resumed) && torch.set(on)
+        fun setTorch(key: String, on: Boolean): Boolean = ok(key) && synchronized(torch) { (!on || resumed) && torch.set(on) }
 
         @JavascriptInterface
         fun haptic(key: String) {

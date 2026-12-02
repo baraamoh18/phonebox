@@ -3117,7 +3117,14 @@ export function setTorch(on) {
     if (torchOn === 'flash') try { bridge?.setTorch?.(false); } catch (_) {}
     torchOn = null;
   }
-  if ($('torch')) $('torch').hidden = !torchOn;
+  const layer = $('torch');
+  if (layer) {
+    // keyboard users land on the way out while it is on, and back on the icon afterwards
+    const hadFocus = document.activeElement === layer;
+    layer.hidden = !torchOn;
+    if (torchOn) layer.focus();
+    else if (hadFocus && nightOn) $('nTorch')?.focus();
+  }
   document.body.classList.toggle('torch-screen', torchOn === 'screen');
   applyBrightness(true);
 }

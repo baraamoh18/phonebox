@@ -61,6 +61,19 @@ test('the icon lights the flash without waking the night screen, and a tap anywh
   await expect(page.locator('body')).toHaveClass(night);
 });
 
+test('the flashlight works from the keyboard, with focus on the way out and then back on the icon', async ({ page }) => {
+  await openNight(page);
+  await page.locator('#nTorch').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#torch')).toBeVisible();
+  await expect(page.locator('#torch')).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(page.locator('#torch')).toBeHidden();
+  await expect(page.locator('#nTorch')).toBeFocused();
+  expect(await calls(page)).toEqual([true, false]);
+  await expect(page.locator('body')).toHaveClass(night);
+});
+
 test('the flashlight turns itself off after the chosen minutes', async ({ page }) => {
   await openNight(page, { torchMin: 1 });
   await page.locator('#nTorch').click();

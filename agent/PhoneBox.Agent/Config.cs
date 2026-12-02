@@ -246,8 +246,10 @@ public sealed class NightConfig
     /// A flashlight icon on the night screen (#369): off, flash (the phone's camera flash, or the white screen when it
     /// has none) or screen (white at full brightness).
     /// </summary>
+    [JsonConverter(typeof(LenientStringJsonConverter))]
     public string Torch { get; set; } = "off";
     /// <summary>Minutes before the flashlight turns itself off: 1, 5 or 15.</summary>
+    [JsonConverter(typeof(TorchMinJsonConverter))]
     public int TorchMin { get; set; } = 5;
     public static readonly int[] TorchMinutes = [1, 5, 15];
 }
@@ -1634,6 +1636,24 @@ internal sealed class LlamaSwapRefreshJsonConverter : JsonConverter<int>
         }
         reader.Skip();
         return LlamaSwapConfig.DefaultRefreshSeconds;
+    }
+
+    public override void Write(Utf8JsonWriter writer, int value, JsonSerializerOptions options) => writer.WriteNumberValue(value);
+}
+
+/// <summary>
+/// night.torchMin: a whole number is kept (Normalize keeps 1, 5 or 15 and makes anything else 5), and anything else
+/// (null, a string, a fraction) is the 5-minute default - never an exception that would cost the rest of the file.
+/// </summary>
+internal sealed class TorchMinJsonConverter : JsonConverter<int>
+{
+    public override bool HandleNull => true;
+
+    public override int Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    {
+        if (reader.TokenType == JsonTokenType.Number && reader.TryGetInt32(out var n)) return n;
+        reader.Skip();
+        return 5;
     }
 
     public override void Write(Utf8JsonWriter writer, int value, JsonSerializerOptions options) => writer.WriteNumberValue(value);

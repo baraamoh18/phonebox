@@ -302,6 +302,18 @@ public class ConfigTests
     }
 
     [Fact]
+    public void HandEditedFlashlightValuesOfTheWrongTypeKeepTheRestOfTheFile()
+    {
+        var c = Load("""{ "night": { "torch": 42, "torchMin": null, "start": "01:00" }, "lan": { "port": 9000 } }""");
+        Assert.Equal("off", c.Night.Torch);
+        Assert.Equal(5, c.Night.TorchMin);
+        Assert.Equal("01:00", c.Night.Start);
+        Assert.Equal(9000, c.Lan.Port);
+        Assert.Equal(5, Load("""{ "night": { "torchMin": "15" } }""").Night.TorchMin);
+        Assert.Equal(5, Load("""{ "night": { "torchMin": 2.5 } }""").Night.TorchMin);
+    }
+
+    [Fact]
     public void DisplayFinishSoundVolumeDefaultsAndRange()
     {
         var defaults = Load("{}").Display;
